@@ -4,6 +4,32 @@
 
 
 
+## v2026.12.24
+
+This maintenance release refreshes the pinned ecosystem stack and extends the
+tested JAX range through `0.12.2`. The upgrade crosses the BrainEvent `0.5.0`
+breaking release and the BrainTrace `0.4.0` optional-BrainPy integration change.
+
+- **Package Dependencies:**
+  - [`jax>=0.9.0,<=0.12.2`](https://pypi.org/project/jax/) ↗️ (ceiling raised from `0.12.0.1`)
+  - [`brainevent==0.5.1`](https://pypi.org/project/brainevent/0.5.1/) ↗️
+  - [`brainstate==0.6.1`](https://pypi.org/project/brainstate/0.6.1/) ↗️
+  - [`braintools==0.5.0`](https://pypi.org/project/braintools/0.5.0/) ↗️
+  - [`braintrace==0.4.0`](https://pypi.org/project/braintrace/0.4.0/) ↗️
+  - BrainUnit `0.6.0`, BrainCell `0.2.0`, BrainPy `2.9.0`, BrainSpike `0.2.0`,
+    and BrainMass `0.1.1` remain pinned.
+
+- **BrainEvent `0.5.1`:** CPU event operations fall back to the pure-JAX kernel
+  when Numba is not installed. The upgrade also includes the breaking API
+  changes introduced in `0.5.0` for CSR, TCSR, delay, and scheduler APIs.
+- **BrainState `0.6.1`:** `checkpointed_scan` preserves sharding under
+  `shard_map`, and the deprecated `nn.LeakySpikeReadout` name is removed.
+- **BrainTools `0.5.0`:** morphology visualization and the stateful integrator
+  registry moved into the shared tools package.
+- **BrainTrace `0.4.0`:** BrainPy is now an optional extra for deprecated
+  BrainPy forwards. Batched learners now accept keyword arguments.
+- CI adds a JAX `0.12.2` compatibility leg.
+
 
 ## v2026.10.25
 
