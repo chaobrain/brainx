@@ -4,6 +4,88 @@
 
 
 
+## v2026.12.24
+
+This maintenance release refreshes the pinned ecosystem stack and extends the
+tested JAX range through `0.12.2`. The upgrade crosses the BrainEvent `0.5.0`
+breaking release and the BrainTrace `0.4.0` optional-BrainPy integration change.
+
+- **Package Dependencies:**
+  - [`jax>=0.9.0,<=0.12.2`](https://pypi.org/project/jax/) ↗️ (ceiling raised from `0.12.0.1`)
+  - [`brainevent==0.5.1`](https://pypi.org/project/brainevent/0.5.1/) ↗️
+  - [`brainstate==0.6.1`](https://pypi.org/project/brainstate/0.6.1/) ↗️
+  - [`braintools==0.5.0`](https://pypi.org/project/braintools/0.5.0/) ↗️
+  - [`braintrace==0.4.0`](https://pypi.org/project/braintrace/0.4.0/) ↗️
+  - BrainUnit `0.6.0`, BrainCell `0.2.0`, BrainPy `2.9.0`, BrainSpike `0.2.0`,
+    and BrainMass `0.1.1` remain pinned.
+
+- **BrainEvent `0.5.1`:** CPU event operations fall back to the pure-JAX kernel
+  when Numba is not installed. The upgrade also includes the breaking API
+  changes introduced in `0.5.0` for CSR, TCSR, delay, and scheduler APIs.
+- **BrainState `0.6.1`:** `checkpointed_scan` preserves sharding under
+  `shard_map`, and the deprecated `nn.LeakySpikeReadout` name is removed.
+- **BrainTools `0.5.0`:** morphology visualization and the stateful integrator
+  registry moved into the shared tools package.
+- **BrainTrace `0.4.0`:** BrainPy is now an optional extra for deprecated
+  BrainPy forwards. Batched learners now accept keyword arguments.
+- CI adds a JAX `0.12.2` compatibility leg.
+
+### Version-by-version upgrade analysis
+
+The following intermediate releases are included in the upgrade path. Review
+the migration notes for code that uses event sparse matrices, online learners,
+or BrainPy compatibility forwards.
+
+#### BrainEvent `0.3.0` → `0.5.1`
+
+- **`0.3.0`:** Numeric events became active when `x != 0` on every backend,
+  `WeightedArray` and differentiable per-edge plasticity were added, and fused
+  per-edge delay delivery was introduced. Code that relied on `x > 0` event
+  thresholding must make that threshold explicit.
+- **`0.4.0`:** CSR, CSC, and FixedNum structure arrays became pytree leaves.
+  This changes `jax.grad`, `jax.vmap`, `jax.tree.map`, and jitted matrix usage.
+  JITC defaults changed to `corder=True`, connection probabilities became exact,
+  and the hybrid workspace API was deprecated.
+- **`0.4.1`:** CPU delay kernels began sharing native handlers across layout
+  shapes, reducing repeated Numba compilation.
+- **`0.4.2`:** Delay layouts stopped compiling one program per shape, copied
+  host arrays before device transfer, improved conda CUDA header discovery, and
+  fixed Numba FFI shutdown hangs.
+- **`0.5.0`:** `HybridConfig` and the non-layout delay APIs were removed in
+  favor of `CSRConfig` and `CSRDelayLayout`. TCSR's `backward_algorithm` was
+  removed, and BinaryArray versus `WeightedArray` weight gradients now follow
+  their event semantics.
+- **`0.5.1`:** CPU event operations fall back to the pure-JAX kernel when Numba
+  is absent. Explicitly selecting the Numba backend still requires Numba.
+
+#### BrainTrace `0.2.8` → `0.4.0`
+
+- **`0.2.8`:** Packaging changed from the retired `brainpy-state` distribution
+  to `brainpy>=2.9.0`. There were no code changes.
+- **`0.3.0`:** Single-step online gradients stopped double-counting in-step
+  hidden-state reads. Learner inputs are now checked for dtype, shape, unit,
+  and structure, and incompatible inputs raise instead of running silently at
+  the wrong scale. `HiddenPerturbation` gained three trailing fields.
+- **`0.3.1`:** Batched learners reset traces correctly, e-prop filters work
+  under `compile(..., vmap=True)`, in-step read conflicts are narrowed to their
+  sources, checkpointed jit constants are handled during differentiation, and
+  hidden-group analysis now follows call-like equations and custom derivatives.
+- **`0.4.0`:** BrainPy became an optional `brainpy` extra. Deprecated
+  `braintrace.nn` forwards and direct `brainpy.state` usage require explicit
+  BrainPy installation. Batched learners now accept keyword arguments.
+
+#### BrainState `0.6.0` → `0.6.1`
+
+- **`0.6.1`:** `checkpointed_scan` preserves sharding under `shard_map`, and
+  the unresolved deprecated `nn.LeakySpikeReadout` name was removed.
+
+#### BrainTools `0.4.0` → `0.5.0`
+
+- **`0.5.0`:** Morphology visualization moved into
+  `braintools.visualize.morphology`, a shared stateful integrator registry was
+  added, and ODE registry metadata, Ralston4, and method aliases were added.
+  Existing BrainTools names, signatures, and defaults remain compatible.
+
 
 ## v2026.10.25
 
